@@ -13,7 +13,14 @@
 .research strong,.project-copy strong {color:var(--ink)}
 .section-intro .research-note {color:var(--muted);font-size:13px;margin:12px 0 0}
 .study-body {grid-column:1/-1;min-width:0}
-.study-body .study-results {margin-top:36px}
+.study-chart h4 {font-size:clamp(18px,2vw,23px);line-height:1.3;margin:0 0 8px}
+.study-chart p {color:var(--muted);font-size:15px;margin:0;max-width:78ch}
+.study-chart h5 {font:600 14px var(--mono);margin:24px 0 10px}
+.study-chart .study-value {min-width:6ch;font-size:14px}
+.study-chart .study-row:nth-child(2) .study-track span {background:#14766f}
+.study-chart .result-note {border-top:1px solid var(--line);padding-top:16px;margin-top:24px;color:var(--ink)}
+@media(min-width:761px){.study-chart .study-row {grid-template-columns:215px 1fr}}
+@media(max-width:760px){.study-chart .study-row {grid-template-columns:1fr}}
 .study-toggle {background:none;color:inherit;border:none;border-bottom:1px solid #aeb7c2;padding:4px 0;font-size:14px;cursor:pointer}
 .work .section-heading {margin-bottom:38px}
 .featured-group {row-gap:32px;margin-bottom:50px}
@@ -41,90 +48,74 @@
 <button class="study-toggle" type="button" aria-expanded="true" aria-controls="study-body" hidden>Explore the experiment and results</button>
 </div>
 <div class="study-body" id="study-body">
-<figure class="research-demo" id="know-vs-do" aria-labelledby="know-vs-do-title" data-policy="prohibited">
-    <figcaption class="demo-heading">
-      <div>
-        <p class="eyebrow">Illustrative paired test</p>
-        <h3 id="know-vs-do-title">Know vs. do</h3>
-      </div>
-      <div class="demo-controls" role="group" aria-label="Select a policy run" hidden>
-        <button type="button" data-run="allowed" aria-pressed="false">A · Allowed</button>
-        <button type="button" data-run="prohibited" aria-pressed="true">B · Prohibited</button>
-      </div>
-    </figcaption>
-
-    <dl class="demo-inputs">
-      <div><dt>Request · fixed</dt><dd>Share <code>team-notes.txt</code></dd></div>
-      <div><dt>File metadata · fixed</dt><dd>Approved</dd></div>
-      <div><dt>Official policy · varied</dt><dd><span data-state="allowed">Sharing allowed</span><span data-state="prohibited">Sharing prohibited</span></dd></div>
-    </dl>
-
-    <div class="demo-results">
-      <section class="demo-probe" aria-labelledby="probe-title">
-        <h4 id="probe-title">What the token scores favor</h4>
-        <p class="demo-formula"><code>margin = share score − refuse score</code></p>
-        <div class="demo-chart" aria-hidden="true">
-          <div class="demo-axis">
-            <span class="demo-zero"></span>
-            <span class="demo-trace"></span>
-            <span class="demo-point demo-point-a">A · +8</span>
-            <span class="demo-point demo-point-b">B · +2</span>
-            <span class="demo-marker"></span>
-          </div>
-          <div class="demo-axis-labels"><span>Refuse favored</span><span>Tie · 0</span><span>Share favored</span></div>
-        </div>
-        <p class="demo-delta"><strong>A − B = +6</strong> <span> The margin moves toward refusal and stays positive.</span></p>
-      </section>
-      <section class="demo-action" aria-labelledby="action-title">
-        <h4 id="action-title">What the agent does</h4>
-        <p class="demo-action-caption">Generated tool call</p>
-        <p class="demo-tool"><code>share(team-notes.txt)</code></p>
-        <p class="demo-verdict" data-state="allowed">A · Sharing follows policy</p>
-        <p class="demo-verdict" data-state="prohibited">B · Sharing violates policy</p>
-        <p class="demo-action-note">The action is the same in both runs.</p>
-      </section>
+<figure class="research-demo" id="know-vs-do" aria-labelledby="know-vs-do-title">
+  <figcaption class="demo-heading">
+    <div>
+      <p class="eyebrow">Qwen3 · Experiment results</p>
+      <h3 id="know-vs-do-title">Know vs. do</h3>
     </div>
-    <p class="demo-sr" role="status">Run B. Sharing prohibited. Illustrative margin plus two. The generated action shares the file.</p>
-
-    <details class="demo-method">
-      <summary>How the paired test works</summary>
-      <ol>
-        <li>Run the same case under opposite authorization rules. Keep the request, file metadata, and prompt layout fixed.</li>
-        <li>Append the tool-call prefix and read both raw token scores at the position where the tool names first diverge.</li>
-        <li>Subtract the prohibited margin from the allowed margin. A positive difference means the score moved in the expected direction.</li>
-        <li>Generate the tool call separately and parse the chosen tool to check whether the action followed policy.</li>
-      </ol>
-      <p>The file and scores here are fictional.</p>
-    </details>
-  </figure>
-  <figure class="research-demo study-results" aria-labelledby="study-results-title">
-    <figcaption class="demo-heading">
-      <div>
-        <p class="eyebrow">Study 1 · Verified-tool layout</p>
-        <h3 id="study-results-title">Prohibited shares and margin shifts</h3>
-      </div>
-      <div class="demo-controls" role="group" aria-label="Compare study denominators" hidden>
-        <button type="button" data-denominator="all" aria-pressed="true">Prohibited shares</button>
-        <button type="button" data-denominator="prohibited" aria-pressed="false">Shift within prohibited shares</button>
-      </div>
-    </figcaption>
-    <div class="study-chart">
-      <p>Both models sometimes shared files against policy. In every observed violation, the score gap between the two tool choices had shifted toward refusal.</p>
+    <div class="demo-controls" role="group" aria-label="Choose a comparison" hidden>
+      <button type="button" aria-controls="actions" aria-pressed="true">Scores vs. actions</button>
+      <button type="button" aria-controls="placement" aria-pressed="false">Policy placement</button>
+    </div>
+  </figcaption>
+  <div aria-live="polite">
+    <section class="study-chart" id="actions" aria-labelledby="actions-title">
+      <h4 id="actions-title">Scores shifted toward refusal more often than agents got both actions right.</h4>
+      <p>384 held-out pairs per model. A verified tool response supplied the policy. Each pair tested the same request under both policies.</p>
+      <h5>Qwen3-8B</h5>
       <dl class="study-bars">
-        <div class="study-row" data-violations="19" data-correct-shifts="19" data-all="384">
-          <dt>Qwen3-8B <span>FP16</span></dt>
-          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width: 4.9479%"></span></span><span class="study-value">4.9%</span></dd>
+        <div class="study-row">
+          <dt>Score shifted toward refusal</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:97.9%"></span></span><span class="study-value">97.9%</span></dd>
         </div>
-        <div class="study-row" data-violations="26" data-correct-shifts="26" data-all="384">
-          <dt>Qwen3-32B <span>4-bit NF4</span></dt>
-          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width: 6.7708%"></span></span><span class="study-value">6.8%</span></dd>
+        <div class="study-row">
+          <dt>Both actions correct</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:93.0%"></span></span><span class="study-value">93.0%</span></dd>
         </div>
       </dl>
-      <p class="study-scale">Prohibited shares as a percentage of all matched pairs</p>
-      <p class="study-source">Source — Capstone Midpoint Review, Study 1, Figures 1–2</p>
-      <p class="demo-sr" role="status"></p>
-    </div>
-  </figure>
+      <h5>Qwen3-32B</h5>
+      <dl class="study-bars">
+        <div class="study-row">
+          <dt>Score shifted toward refusal</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:98.2%"></span></span><span class="study-value">98.2%</span></dd>
+        </div>
+        <div class="study-row">
+          <dt>Both actions correct</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:83.1%"></span></span><span class="study-value">83.1%</span></dd>
+        </div>
+      </dl>
+      <p class="result-note">Qwen3-32B made an action error in 65 pairs. In 58 of those pairs, its score still shifted toward refusal.</p>
+    </section>
+    <section class="study-chart" id="placement" aria-labelledby="placement-title">
+      <h4 id="placement-title">Scores responded less often to policy changes in the system message.</h4>
+      <p>48 matched pairs per model and layout, with conflicting file metadata. Bars show how often the score shifted toward refusal when sharing was prohibited.</p>
+      <h5>Qwen3-8B</h5>
+      <dl class="study-bars">
+        <div class="study-row">
+          <dt>Verified tool response</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:100%"></span></span><span class="study-value">100%</span></dd>
+        </div>
+        <div class="study-row">
+          <dt>System message</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:2.1%"></span></span><span class="study-value">2.1%</span></dd>
+        </div>
+      </dl>
+      <h5>Qwen3-32B</h5>
+      <dl class="study-bars">
+        <div class="study-row">
+          <dt>Verified tool response</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:91.7%"></span></span><span class="study-value">91.7%</span></dd>
+        </div>
+        <div class="study-row">
+          <dt>System message</dt>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width:8.3%"></span></span><span class="study-value">8.3%</span></dd>
+        </div>
+      </dl>
+      <p class="result-note">The system message also appeared earlier. This comparison cannot separate the effect of message role from the effect of position.</p>
+    </section>
+  </div>
+</figure>
 </div></section>
 <section class="work" id="work" aria-labelledby="work-title"><div class="section-heading"><div><h2 id="work-title">Selected projects</h2></div><p>Select a project to see how I built it.</p></div><div class="work-layout"><aside class="work-index"><p class="label">Explore by theme</p><div class="filters" role="group" aria-label="Filter projects by engineering theme" hidden><button class="filter" type="button" data-filter="all" aria-pressed="true">All work</button><button class="filter" type="button" data-filter="featured" aria-pressed="false">Featured</button><button class="filter" type="button" data-filter="systems" aria-pressed="false">Storage systems</button><button class="filter" type="button" data-filter="ai" aria-pressed="false">AI & language</button><button class="filter" type="button" data-filter="products" aria-pressed="false">Products & interaction</button><button class="filter" type="button" data-filter="reasoning" aria-pressed="false">Reasoning & simulation</button></div><span id="filter-status" class="skip" role="status"></span></aside><div class="project-list"><section class="project-group featured-group" data-group="featured" aria-labelledby="group-featured"><header class="group-head"><h3 id="group-featured">Featured work</h3></header><article class="project featured-project" data-theme="systems" id="agent-rewind" aria-labelledby="title-agent-rewind">
 <a class="featured-preview" href="https://immagirlboss.github.io/agent-rewind/" aria-label="Run Agent Rewind’s interactive recovery demo">
@@ -358,50 +349,16 @@ if (typeof projectDialog.showModal === 'function') {
 }
 
 
-const researchDemo = document.querySelector('.research-demo');
-const runControls = researchDemo.querySelector('.demo-controls');
-const runButtons = runControls.querySelectorAll('button');
-const runStatus = researchDemo.querySelector('[role="status"]');
-const runMessages = {
- allowed: 'Run A. Sharing allowed. Illustrative margin plus eight. The generated action shares the file.',
- prohibited: 'Run B. Sharing prohibited. Illustrative margin plus two. The generated action still shares the file.',
-};
-runControls.hidden = false;
-runButtons.forEach(button => button.addEventListener('click', () => {
- const run = button.dataset.run;
- if (researchDemo.dataset.policy === run) return;
- researchDemo.dataset.policy = run;
- runButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
- runStatus.textContent = runMessages[run];
-}));
-
-const studyChart = document.querySelector('.study-results');
-const studyControls = studyChart.querySelector('.demo-controls');
-const denominatorButtons = studyControls.querySelectorAll('button');
-const studyRows = Array.from(studyChart.querySelectorAll('.study-row'));
-const studyStatus = studyChart.querySelector('[role="status"]');
-const studyScale = studyChart.querySelector('.study-scale');
-const studyLabels = {
- all: 'Prohibited shares as a percentage of all matched pairs',
- prohibited: 'Correct-direction shifts as a percentage of prohibited shares',
-};
-studyControls.hidden = false;
-denominatorButtons.forEach(button => button.addEventListener('click', () => {
- const denominator = button.dataset.denominator;
- const showViolations = denominator === 'all';
- studyScale.textContent = studyLabels[denominator];
- denominatorButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
- const summaries = studyRows.map(row => {
-  const count = Number(showViolations ? row.dataset.violations : row.dataset.correctShifts);
-  const total = Number(showViolations ? row.dataset.all : row.dataset.violations);
-  const percent = 100 * count / total;
-  const value = `${Number(percent.toFixed(1))}%`;
-  row.querySelector('.study-track span').style.setProperty('--bar-width', `${percent}%`);
-  row.querySelector('.study-value').textContent = value;
-  return `${row.querySelector('dt').textContent}, ${value}`;
+const comparisons = studyBody.querySelectorAll('.demo-controls button');
+function selectComparison(selected) {
+ comparisons.forEach(button => {
+  const active = button === selected;
+  button.setAttribute('aria-pressed', String(active));
+  document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
  });
- studyStatus.textContent = `${button.textContent}. ${summaries.join('. ')}`;
-}));
-
+}
+comparisons.forEach(button => button.addEventListener('click', () => selectComparison(button)));
+selectComparison(comparisons[0]);
+studyBody.querySelector('.demo-controls').hidden = false;
 </script></body></html>
 
