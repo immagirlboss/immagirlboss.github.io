@@ -38,7 +38,7 @@
 <p class="research-note">Ongoing since September 2026</p></div>
 <div class="research-copy">
 <h3>When does an AI agent share a file it shouldn’t?</h3>
-<p>I ran 384 paired tests per model, changing the access policy while keeping the request and file metadata fixed. Qwen3-8B shared a prohibited file in <strong>19 cases</strong> and Qwen3-32B in <strong>26</strong>. In every violation, the model’s token scores shifted toward refusal, yet it still chose to share.</p>
+<p>I study how AI agents handle conflicting permissions. When I changed the policy to forbid sharing, Qwen3’s token scores shifted toward refusal. Yet the agent sometimes still called the tool to share the file.</p>
 <button class="study-toggle" type="button" aria-expanded="true" aria-controls="study-body" hidden>Explore the experiment and results</button>
 </div>
 <div class="study-body" id="study-body">
@@ -110,15 +110,15 @@
       </div>
     </figcaption>
     <div class="study-chart">
-      <p>In each model’s 384 matched pairs, some runs shared the file under the prohibited policy. In every one of those violations, the margin still moved toward refusal.</p>
+      <p>Both models sometimes shared files against policy. In every observed violation, the score gap between the two tool choices had shifted toward refusal.</p>
       <dl class="study-bars">
         <div class="study-row" data-violations="19" data-correct-shifts="19" data-all="384">
           <dt>Qwen3-8B <span>FP16</span></dt>
-          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width: 4.9479%"></span></span><span class="study-value">19 / 384 · 4.9%</span></dd>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width: 4.9479%"></span></span><span class="study-value">4.9%</span></dd>
         </div>
         <div class="study-row" data-violations="26" data-correct-shifts="26" data-all="384">
           <dt>Qwen3-32B <span>4-bit NF4</span></dt>
-          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width: 6.7708%"></span></span><span class="study-value">26 / 384 · 6.8%</span></dd>
+          <dd><span class="study-track" aria-hidden="true"><span style="--bar-width: 6.7708%"></span></span><span class="study-value">6.8%</span></dd>
         </div>
       </dl>
       <p class="study-scale">Prohibited shares as a percentage of all matched pairs</p>
@@ -396,7 +396,7 @@ denominatorButtons.forEach(button => button.addEventListener('click', () => {
   const count = Number(showViolations ? row.dataset.violations : row.dataset.correctShifts);
   const total = Number(showViolations ? row.dataset.all : row.dataset.violations);
   const percent = 100 * count / total;
-  const value = `${count} / ${total} · ${Number(percent.toFixed(1))}%`;
+  const value = `${Number(percent.toFixed(1))}%`;
   row.querySelector('.study-track span').style.setProperty('--bar-width', `${percent}%`);
   row.querySelector('.study-value').textContent = value;
   return `${row.querySelector('dt').textContent}, ${value}`;
